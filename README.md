@@ -1,5 +1,33 @@
 <img src="https:/rntp.dev/img/optimized-logo.svg" width="300" />
 
+> **This is a private fork of v4.1.2** (`v4-fix` branch) with Android null-safety
+> fixes from
+> [doublesymmetry/react-native-track-player#2455](https://github.com/doublesymmetry/react-native-track-player/issues/2455#issuecomment-3493939772)
+> applied, packaged for pnpm consumers.
+>
+> ### Install in your app (pnpm)
+>
+> ```sh
+> # 1. Build the tarball (in this repo)
+> pnpm install && pnpm pack        # produces react-native-track-player-4.1.3.tgz
+>
+> # 2. Copy the tarball into your app, e.g. vendor/
+> cp react-native-track-player-4.1.3.tgz /path/to/your-app/vendor/
+>
+> # 3. Reference it from your app's package.json
+> #    "dependencies": {
+> #      "react-native-track-player": "file:./vendor/react-native-track-player-4.1.3.tgz"
+> #    }
+>
+> # 4. Install and rebuild native projects
+> cd /path/to/your-app && pnpm install
+> cd ios && pod install            # iOS only
+> ```
+>
+> The tarball is self-contained (prebuilt `lib/`, Android sources, iOS podspec);
+> no build scripts run on the consumer side.
+
+
 [![downloads](https://img.shields.io/npm/dw/react-native-track-player.svg)](https://www.npmjs.com/package/react-native-track-player)
 [![npm](https://img.shields.io/npm/v/react-native-track-player.svg)](https://www.npmjs.com/package/react-native-track-player)
 [![discord](https://img.shields.io/discord/567636850513018880.svg)](https://discordapp.com/invite/ya2XDCR)

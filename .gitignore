@@ -6,6 +6,7 @@ build/
 lib/
 DerivedData/
 package-lock.json
+*.tgz
 .idea/
 
 # Android
