@@ -26,6 +26,7 @@
     "android/build.gradle",
     "android/proguard-rules.txt",
     "web/**/*",
+    "app.plugin.js",
     "*.podspec"
   ],
   "contributors": [
@@ -60,6 +61,9 @@
     "hooks"
   ],
   "license": "Apache-2.0",
+  "dependencies": {
+    "@expo/config-plugins": ">=7.0.0"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/doublesymmetry/react-native-track-player.git"

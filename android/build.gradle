@@ -1,29 +1,38 @@
 buildscript {
-    repositories {
-        mavenLocal()
-        mavenCentral()
-        google()
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:4.2.2'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.10"
+    // These plugins are only needed when the android project is opened stand-alone. When the library
+    // is consumed by a host React Native / Expo app, the Android Gradle Plugin and Kotlin Gradle
+    // Plugin are already provided on the root project's buildscript classpath (RN >= 0.71 / Expo).
+    if (project == rootProject) {
+        def kotlinVersion = rootProject.ext.has('kotlinVersion') ? rootProject.ext.get('kotlinVersion') : '2.0.21'
+        repositories {
+            google()
+            mavenCentral()
+        }
+        dependencies {
+            classpath 'com.android.tools.build:gradle:8.7.2'
+            classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
+        }
     }
 }
 
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
-def getExtOrIntegerDefault(name) {
-    return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties['RNTP_' + name]).toInteger()
+def getExtOrDefault(name, defaultValue) {
+    return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties['RNTP_' + name] ?: defaultValue)
+}
+
+def getExtOrIntegerDefault(name, defaultValue) {
+    return getExtOrDefault(name, defaultValue).toString().toInteger()
 }
 
 android {
-    compileSdkVersion getExtOrIntegerDefault('compileSdkVersion')
+    compileSdkVersion getExtOrIntegerDefault('compileSdkVersion', 36)
     namespace 'com.doublesymmetry.trackplayer'
 
     defaultConfig {
-        minSdkVersion getExtOrIntegerDefault('minSdkVersion') // RN's minimum version
-        targetSdkVersion getExtOrIntegerDefault('targetSdkVersion')
+        minSdkVersion getExtOrIntegerDefault('minSdkVersion', 24) // RN's minimum version
+        targetSdkVersion getExtOrIntegerDefault('targetSdkVersion', 36)
 
         versionCode 300
         versionName '3.0'
@@ -31,22 +40,28 @@ android {
         consumerProguardFiles 'proguard-rules.txt'
     }
 
+    // AGP 8 (required by React Native 0.73+ / Expo SDK 50+) no longer generates BuildConfig by
+    // default. It is left disabled here as the module does not rely on it.
+
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 }
 
 repositories {
     mavenLocal()
-    maven {
-        // As RN is not updated in jcenter anymore, we'll have to grab it from npm
-        // Make sure you have installed the react-native npm package before compiling
-        url '../node_modules/react-native/android'
-    }
-
     mavenCentral()
     google()
+
+    // Required to resolve `com.github.doublesymmetry:kotlinaudio`. When the host app enforces
+    // `RepositoriesMode.FAIL_ON_PROJECT_REPOS` (default for Expo), this repository must also be
+    // declared in the app's `android/settings.gradle`.
+    maven { url 'https://jitpack.io' }
 }
 
 dependencies {
@@ -54,12 +69,14 @@ dependencies {
     // used when building against local maven
 //    implementation "com.github.doublesymmetry:kotlin-audio:2.1.0"
 
+    // The concrete version is injected by the React Native Gradle Plugin, which substitutes
+    // `com.facebook.react:react-native` for `com.facebook.react:react-android:<app-rn-version>`.
     //noinspection GradleDynamicVersion
     implementation "com.facebook.react:react-native:+"
 
     // Make sure we're using androidx
-    implementation "androidx.core:core-ktx:1.9.0"
+    implementation "androidx.core:core-ktx:1.13.1"
     implementation "androidx.localbroadcastmanager:localbroadcastmanager:1.1.0"
-    implementation "androidx.lifecycle:lifecycle-process:2.5.1"
-    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.3"
+    implementation "androidx.lifecycle:lifecycle-process:2.8.7"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3"
 }

@@ -30,7 +30,9 @@ import com.doublesymmetry.trackplayer.module.MusicEvents.Companion.METADATA_PAYL
 import com.doublesymmetry.trackplayer.utils.BundleUtils
 import com.doublesymmetry.trackplayer.utils.BundleUtils.setRating
 import com.facebook.react.HeadlessJsTaskService
+import com.facebook.react.ReactApplication
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReactContext
 import com.facebook.react.jstasks.HeadlessJsTaskConfig
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import com.google.android.exoplayer2.ui.R as ExoPlayerR
@@ -739,9 +741,30 @@ class MusicService : HeadlessJsTaskService() {
         return bundle
     }
 
+    /**
+     * Returns the current [ReactContext] in a way that works with both the legacy bridge and the New
+     * Architecture (bridgeless mode). In bridgeless mode the [com.facebook.react.ReactInstanceManager]
+     * is no longer available and throws when accessed, so the context is retrieved from the
+     * [com.facebook.react.ReactHost] instead.
+     */
+    private val currentReactContext: ReactContext?
+        get() {
+            val reactApplication = applicationContext as? ReactApplication ?: return null
+
+            // New Architecture / bridgeless mode.
+            reactApplication.reactHost?.currentReactContext?.let { return it }
+
+            // Legacy bridge.
+            return try {
+                reactApplication.reactNativeHost.reactInstanceManager.currentReactContext
+            } catch (e: Exception) {
+                null
+            }
+        }
+
     @MainThread
     private fun emit(event: String, data: Bundle? = null) {
-        reactNativeHost.reactInstanceManager.currentReactContext
+        currentReactContext
             ?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
             ?.emit(event, data?.let { Arguments.fromBundle(it) })
     }
@@ -751,7 +774,7 @@ class MusicService : HeadlessJsTaskService() {
         val payload = Arguments.createArray()
         data.forEach { payload.pushMap(Arguments.fromBundle(it)) }
 
-        reactNativeHost.reactInstanceManager.currentReactContext
+        currentReactContext
             ?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
             ?.emit(event, payload)
     }
